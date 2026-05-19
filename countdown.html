@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 考试倒计时</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .exam-info {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .exam-info p {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+
+        .exam-info .label {
+            color: #888;
+            margin-right: 10px;
+        }
+
+        .exam-info .value {
+            color: #4a5568;
+            font-weight: 600;
+        }
+
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .time-block {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 20px 15px;
+            min-width: 80px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            transition: transform 0.3s ease;
+        }
+
+        .time-block:hover {
+            transform: translateY(-5px);
+        }
+
+        .time-block .number {
+            font-size: 36px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .time-block .label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .progress-section {
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #48bb78, #38a169);
+            border-radius: 6px;
+            transition: width 1s ease, background 1s ease;
+        }
+
+        .progress-fill.warning {
+            background: linear-gradient(90deg, #ed8936, #dd6b20);
+        }
+
+        .progress-fill.danger {
+            background: linear-gradient(90deg, #f56565, #e53e3e);
+        }
+
+        .progress-text {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .motivation {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            color: #8b4513;
+            font-style: italic;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        .settings-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .settings-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-content h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #666;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel {
+            background: #e2e8f0;
+            color: #666;
+        }
+
+        .btn-cancel:hover {
+            background: #cbd5e0;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+        }
+
+        .completed {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+        }
+
+        .completed h1, .completed .subtitle, .completed .exam-info .label, .completed .exam-info .value, .completed .progress-text {
+            color: white;
+        }
+
+        .completed .exam-info {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .completed .motivation {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .countdown {
+                gap: 10px;
+            }
+
+            .time-block {
+                min-width: 65px;
+                padding: 15px 10px;
+            }
+
+            .time-block .number {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="container">
+        <h1>📅 考试倒计时</h1>
+        <p class="subtitle" id="subtitle">距离目标还有</p>
+        
+        <div class="exam-info">
+            <p><span class="label">目标:</span><span class="value" id="exam-name">高考</span></p>
+            <p><span class="label">日期:</span><span class="value" id="exam-date">2026年06月07日 09:00</span></p>
+        </div>
+
+        <div class="countdown">
+            <div class="time-block">
+                <span class="number" id="days">00</span>
+                <span class="label">天</span>
+            </div>
+            <div class="time-block">
+                <span class="number" id="hours">00</span>
+                <span class="label">时</span>
+            </div>
+            <div class="time-block">
+                <span class="number" id="minutes">00</span>
+                <span class="label">分</span>
+            </div>
+            <div class="time-block">
+                <span class="number" id="seconds">00</span>
+                <span class="label">秒</span>
+            </div>
+        </div>
+
+        <div class="progress-section">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <p class="progress-text" id="progress-text">备考进度: 0%</p>
+        </div>
+
+        <div class="motivation" id="motivation">
+            💪 每一滴汗水，都是未来的勋章！
+        </div>
+
+        <button class="settings-btn" onclick="openSettings()">⚙️ 设置考试信息</button>
+    </div>
+
+    <div class="modal" id="settings-modal">
+        <div class="modal-content">
+            <h2>⚙️ 设置考试信息</h2>
+            
+            <div class="form-group">
+                <label>考试名称</label>
+                <input type="text" id="input-name" placeholder="如：高考、考研">
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>年份</label>
+                    <input type="number" id="input-year" min="2024" max="2030" value="2026">
+                </div>
+                <div class="form-group">
+                    <label>月份</label>
+                    <input type="number" id="input-month" min="1" max="12" value="6">
+                </div>
+                <div class="form-group">
+                    <label>日期</label>
+                    <input type="number" id="input-day" min="1" max="31" value="7">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>小时</label>
+                    <input type="number" id="input-hour" min="0" max="23" value="9">
+                </div>
+                <div class="form-group">
+                    <label>分钟</label>
+                    <input type="number" id="input-minute" min="0" max="59" value="0">
+                </div>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeSettings()">取消</button>
+                <button class="btn-save" onclick="saveSettings()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let examDate = new Date('2026-06-07T09:00:00');
+        let examName = '高考';
+
+        function updateCountdown() {
+            const now = new Date();
+            const diff = examDate - now;
+
+            if (diff <= 0) {
+                showCompleted();
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+
+            const totalDays = 30;
+            const remainingDays = days + hours / 24;
+            const progress = Math.min(100, Math.round((1 - remainingDays / totalDays) * 100));
+
+            const progressFill = document.getElementById('progress-fill');
+            progressFill.style.width = progress + '%';
+            
+            if (progress < 50) {
+                progressFill.className = 'progress-fill';
+            } else if (progress < 80) {
+                progressFill.className = 'progress-fill warning';
+            } else {
+                progressFill.className = 'progress-fill danger';
+            }
+
+            document.getElementById('progress-text').textContent = `备考进度: ${progress}%`;
+        }
+
+        function showCompleted() {
+            document.getElementById('container').classList.add('completed');
+            document.getElementById('subtitle').textContent = '🎉 考试已开始！';
+            document.getElementById('motivation').textContent = '💪 加油！相信自己！';
+            document.getElementById('days').textContent = '00';
+            document.getElementById('hours').textContent = '00';
+            document.getElementById('minutes').textContent = '00';
+            document.getElementById('seconds').textContent = '00';
+            document.getElementById('progress-fill').style.width = '100%';
+            document.getElementById('progress-fill').className = 'progress-fill';
+            document.getElementById('progress-text').textContent = '考试进行中！';
+        }
+
+        function openSettings() {
+            document.getElementById('settings-modal').classList.add('show');
+            const date = new Date(examDate);
+            document.getElementById('input-name').value = examName;
+            document.getElementById('input-year').value = date.getFullYear();
+            document.getElementById('input-month').value = date.getMonth() + 1;
+            document.getElementById('input-day').value = date.getDate();
+            document.getElementById('input-hour').value = date.getHours();
+            document.getElementById('input-minute').value = date.getMinutes();
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-modal').classList.remove('show');
+        }
+
+        function saveSettings() {
+            const name = document.getElementById('input-name').value || '考试';
+            const year = parseInt(document.getElementById('input-year').value);
+            const month = parseInt(document.getElementById('input-month').value) - 1;
+            const day = parseInt(document.getElementById('input-day').value);
+            const hour = parseInt(document.getElementById('input-hour').value);
+            const minute = parseInt(document.getElementById('input-minute').value);
+
+            const newDate = new Date(year, month, day, hour, minute);
+            
+            if (isNaN(newDate.getTime())) {
+                alert('请输入有效的日期！');
+                return;
+            }
+
+            examDate = newDate;
+            examName = name;
+
+            document.getElementById('exam-name').textContent = examName;
+            document.getElementById('exam-date').textContent = formatDate(examDate);
+
+            document.getElementById('container').classList.remove('completed');
+            document.getElementById('subtitle').textContent = '距离目标还有';
+
+            closeSettings();
+        }
+
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hour = String(date.getHours()).padStart(2, '0');
+            const minute = String(date.getMinutes()).padStart(2, '0');
+            return `${year}年${month}月${day}日 ${hour}:${minute}`;
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+    </script>
+</body>
+</html>
